@@ -1,70 +1,40 @@
-# Getting Started with Create React App
+# Chountra Super League — Player Registration
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React (CRA) app for CSL S1 player registration. Firebase Auth + Firestore for data; Cloudinary for player photos.
 
-## Available Scripts
+## Quick start
 
-In the project directory, you can run:
+1. Copy `.env.example` to `.env` and fill in Firebase + Cloudinary values.
+2. `npm install`
+3. `npm start`
 
-### `npm start`
+Routes:
+- `/` home
+- `/register` public registration
+- `/admin/login` admin sign-in
+- `/admin` protected dashboard
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Run locally with `npm start`. Do not deploy the app unless you choose to later.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Cloudinary (player photos)
 
-### `npm test`
+1. Create a [Cloudinary](https://cloudinary.com) account and copy the **cloud name**.
+2. Go to **Settings → Upload → Upload presets → Add upload preset**.
+3. Set **Signing mode** to **Unsigned**.
+4. Set **Folder** to `player-photos`.
+5. Turn **Overwrite** off and **Unique filename** on.
+6. Limit formats to jpg, png, webp and max file size to 2 MB if the UI offers those options.
+7. Save the preset name.
+8. Put both values in `.env`:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+REACT_APP_CLOUDINARY_CLOUD_NAME=your_cloud_name
+REACT_APP_CLOUDINARY_UPLOAD_PRESET=your_unsigned_preset
+```
 
-### `npm run build`
+9. Restart `npm start` so Create React App reloads env vars.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The app stores the Cloudinary `public_id` in Firestore (`photoPath`), not a full CDN URL. Admin thumbnails and full-size views are built from that id.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Do not put your Cloudinary API secret in the React app. Deleting a player removes the Firestore record; remove leftover files from the Cloudinary Media Library if needed.
+"# chontraleague" 
