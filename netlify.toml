@@ -1,0 +1,16 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  # These REACT_APP_* values are compiled into the client bundle by Create React App
+  # on purpose. Firebase web config and Cloudinary unsigned-upload settings are
+  # public identifiers, not secrets; access is enforced by Firestore/Storage rules,
+  # App Check, and the Cloudinary preset's restrictions.
+  SECRETS_SCAN_OMIT_KEYS = "REACT_APP_FIREBASE_API_KEY,REACT_APP_FIREBASE_APP_ID,REACT_APP_FIREBASE_AUTH_DOMAIN,REACT_APP_FIREBASE_MESSAGING_SENDER_ID,REACT_APP_FIREBASE_PROJECT_ID,REACT_APP_FIREBASE_STORAGE_BUCKET,REACT_APP_CLOUDINARY_CLOUD_NAME,REACT_APP_CLOUDINARY_UPLOAD_PRESET,REACT_APP_RECAPTCHA_SITE_KEY"
+
+# Single-page app fallback so React Router routes work on refresh / direct links
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
