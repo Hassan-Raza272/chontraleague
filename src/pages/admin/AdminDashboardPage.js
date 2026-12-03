@@ -10,12 +10,24 @@ import {
 import PlayerTable from '../../components/PlayerTable';
 import { cloudinaryImageUrl } from '../../lib/cloudinary';
 import { db } from '../../lib/firebase';
+import {
+  PLAYING_ROLE_OPTIONS,
+  UNIFORM_SIZE_OPTIONS,
+} from '../../utils/validation';
+
+const EMPTY_FILTERS = {
+  uniformSize: '',
+  playingRole: '',
+};
+
+const FILTER_KEYS = Object.keys(EMPTY_FILTERS);
 
 export default function AdminDashboardPage() {
   const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
   const [deletingId, setDeletingId] = useState('');
   const [selectedPlayer, setSelectedPlayer] = useState(null);
@@ -58,10 +70,39 @@ export default function AdminDashboardPage() {
     };
   }, []);
 
+  const filterConfigs = useMemo(
+    () => [
+      {
+        key: 'uniformSize',
+        label: 'Kit Size',
+        placeholder: 'All sizes',
+        options: UNIFORM_SIZE_OPTIONS,
+      },
+      {
+        key: 'playingRole',
+        label: 'Playing Role',
+        placeholder: 'All roles',
+        options: PLAYING_ROLE_OPTIONS,
+      },
+    ],
+    []
+  );
+
+  const hasActiveFilters = Boolean(
+    search.trim() || FILTER_KEYS.some((key) => filters[key])
+  );
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    if (!term) return players;
     return players.filter((p) => {
+      for (const key of FILTER_KEYS) {
+        const expected = filters[key];
+        if (expected && (p[key] || '').trim() !== expected) {
+          return false;
+        }
+      }
+
+      if (!term) return true;
       return [
         p.fullName,
         p.fatherName,
@@ -80,7 +121,7 @@ export default function AdminDashboardPage() {
         p.currentClub,
       ].some((value) => (value || '').toLowerCase().includes(term));
     });
-  }, [players, search]);
+  }, [players, search, filters]);
 
   const photoUrls = useMemo(() => {
     const map = {};
@@ -93,7 +134,16 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, filters]);
+
+  function updateFilter(key, value) {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function clearAllFilters() {
+    setSearch('');
+    setFilters(EMPTY_FILTERS);
+  }
 
   async function handleDelete(player) {
     const confirmed = window.confirm(
@@ -168,9 +218,43 @@ export default function AdminDashboardPage() {
         </label>
         <div className="toolbar-meta">
           <span className="count-pill">
-            {filtered.length} {filtered.length === 1 ? 'player' : 'players'}
+            {hasActiveFilters
+              ? `${filtered.length} of ${players.length} ${
+                  players.length === 1 ? 'player' : 'players'
+                }`
+              : `${filtered.length} ${
+                  filtered.length === 1 ? 'player' : 'players'
+                }`}
           </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={clearAllFilters}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
+      </div>
+
+      <div className="filter-grid" aria-label="Player filters">
+        {filterConfigs.map((filter) => (
+          <label key={filter.key} className="filter-item">
+            <span>{filter.label}</span>
+            <select
+              value={filters[filter.key]}
+              onChange={(e) => updateFilter(filter.key, e.target.value)}
+            >
+              <option value="">{filter.placeholder}</option>
+              {filter.options.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
       </div>
 
       {loading ? (
