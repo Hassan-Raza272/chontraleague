@@ -8,13 +8,10 @@ import {
   query,
 } from 'firebase/firestore';
 import PlayerTable from '../../components/PlayerTable';
-import { useAuth } from '../../context/AuthContext';
 import { cloudinaryImageUrl } from '../../lib/cloudinary';
 import { db } from '../../lib/firebase';
-import { downloadCsv, playersToCsv } from '../../utils/csvExport';
 
 export default function AdminDashboardPage() {
-  const { logout } = useAuth();
   const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -98,12 +95,6 @@ export default function AdminDashboardPage() {
     setPage(1);
   }, [search]);
 
-  function handleExport() {
-    const csv = playersToCsv(filtered);
-    const stamp = new Date().toISOString().slice(0, 10);
-    downloadCsv(`csl-s1-players-${stamp}.csv`, csv);
-  }
-
   async function handleDelete(player) {
     const confirmed = window.confirm(
       `Delete ${player.fullName}? This removes the player record. The Cloudinary photo may remain in your media library.`
@@ -157,9 +148,6 @@ export default function AdminDashboardPage() {
           <h1>CSL S1 dashboard</h1>
           <p>Manage registered players for Season 1.</p>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={() => logout()}>
-          Logout
-        </button>
       </div>
 
       {error && (
@@ -173,21 +161,15 @@ export default function AdminDashboardPage() {
           <span className="sr-only">Search players</span>
           <input
             type="search"
-            placeholder="Search by name, CNIC, city, role, email, or phone"
+            placeholder="Search name, CNIC, city, role, phone…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
         <div className="toolbar-meta">
-          <span className="count-pill">{filtered.length} players</span>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={handleExport}
-            disabled={filtered.length === 0}
-          >
-            Export CSV
-          </button>
+          <span className="count-pill">
+            {filtered.length} {filtered.length === 1 ? 'player' : 'players'}
+          </span>
         </div>
       </div>
 
