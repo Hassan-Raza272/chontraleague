@@ -488,6 +488,55 @@
   font-size: 0.85rem;
 }
 
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.1rem;
+  padding: 0.85rem;
+  border-radius: 14px;
+  background: rgba(5, 11, 22, 0.55);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.filter-item span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.filter-item select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 10px;
+  padding: 0.56rem 0.72rem;
+  background: rgba(4, 10, 20, 0.9);
+  color: #fff8e7;
+  font-size: 0.88rem;
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.filter-item select option {
+  background: #0a1628;
+  color: #fff8e7;
+}
+
+.filter-item select:focus {
+  outline: 2px solid rgba(240, 214, 122, 0.45);
+  border-color: var(--gold);
+}
+
 .table-wrap {
   width: 100%;
 }
