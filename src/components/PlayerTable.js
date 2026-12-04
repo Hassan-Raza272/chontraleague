@@ -19,9 +19,9 @@ function DetailRow({ label, value }) {
   );
 }
 
-function CardField({ label, value, full = false }) {
+function CardField({ label, value }) {
   return (
-    <div className={`player-card-field${full ? ' full' : ''}`}>
+    <div className="player-card-field">
       <span className="player-card-label">{label}</span>
       <span className="player-card-value">{value || '—'}</span>
     </div>
@@ -61,19 +61,8 @@ function PlayerCard({ player, photoUrl, onViewPhoto, onDelete, deletingId }) {
       </div>
 
       <div className="player-card-grid">
-        <CardField label="CNIC" value={player.cnic} />
-        <CardField label="Date of Birth" value={player.dateOfBirth} />
         <CardField label="Mobile" value={player.phone} />
         <CardField label="City" value={player.city} />
-        <CardField label="Email" value={player.email} full />
-        <CardField label="Address" value={player.address} full />
-        <CardField label="Batting Style" value={player.battingStyle} />
-        <CardField label="Bowling Style" value={player.bowlingStyle} />
-        <CardField label="Experience" value={player.yearsOfExperience} />
-        <CardField
-          label="Current Club"
-          value={player.currentClub || 'Independent'}
-        />
       </div>
 
       <div className="player-card-actions">
@@ -159,9 +148,8 @@ export default function PlayerTable({
           <tr>
             <th>Photo</th>
             <th>Player</th>
-            <th>Identity &amp; Location</th>
-            <th>Contact</th>
-            <th>Cricket Profile &amp; Kit</th>
+            <th>Contact &amp; City</th>
+            <th>Role &amp; Kit</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -187,52 +175,31 @@ export default function PlayerTable({
                 )}
               </td>
 
-              <td data-label="Player">
+              <td>
                 <div className="cell-stack">
                   <strong className="player-name">{player.fullName || '—'}</strong>
                   <DetailRow label="Father" value={player.fatherName} />
-                  <DetailRow label="DOB" value={player.dateOfBirth} />
                 </div>
               </td>
 
-              <td data-label="Identity & Location">
-                <div className="cell-stack">
-                  <DetailRow label="CNIC" value={player.cnic} />
-                  <DetailRow label="City" value={player.city} />
-                  <DetailRow label="Address" value={player.address} />
-                </div>
-              </td>
-
-              <td data-label="Contact">
+              <td>
                 <div className="cell-stack">
                   <DetailRow label="Mobile" value={player.phone} />
-                  <DetailRow label="Email" value={player.email} />
+                  <DetailRow label="City" value={player.city} />
                 </div>
               </td>
 
-              <td data-label="Cricket Profile & Kit">
-                <div className="cell-stack">
-                  <div className="badge-row">
-                    <span className="role-badge">
-                      {player.playingRole || '—'}
-                    </span>
-                    <span className="kit-badge">
-                      {player.shirtNumber ? `#${player.shirtNumber}` : '#—'}
-                    </span>
-                    <span className="kit-badge">
-                      {player.uniformSize || '—'}
-                    </span>
-                  </div>
-                  <DetailRow label="Batting" value={player.battingStyle} />
-                  <DetailRow label="Bowling" value={player.bowlingStyle} />
-                  <DetailRow
-                    label="Experience"
-                    value={player.yearsOfExperience}
-                  />
-                  <DetailRow
-                    label="Club"
-                    value={player.currentClub || 'Independent'}
-                  />
+              <td>
+                <div className="badge-row">
+                  <span className="role-badge">
+                    {player.playingRole || '—'}
+                  </span>
+                  <span className="kit-badge">
+                    {player.shirtNumber ? `#${player.shirtNumber}` : '#—'}
+                  </span>
+                  <span className="kit-badge">
+                    {player.uniformSize || '—'}
+                  </span>
                 </div>
               </td>
 

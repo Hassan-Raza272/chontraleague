@@ -59,7 +59,7 @@ export const EXPERIENCE_OPTIONS = [
   '10+ years',
 ];
 
-export const UNIFORM_SIZE_OPTIONS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+export const UNIFORM_SIZE_OPTIONS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL'];
 
 export const LIMITS = {
   fullName: 80,

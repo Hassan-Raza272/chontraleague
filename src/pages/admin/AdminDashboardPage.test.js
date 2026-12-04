@@ -129,4 +129,22 @@ test('supports combining Kit Size and Playing Role filters and clearing filters'
   expect(screen.getByText('Bilal Ahmed')).toBeInTheDocument();
   expect(screen.getByText('Hamza Khan')).toBeInTheDocument();
   expect(screen.getByText('3 players')).toBeInTheDocument();
+
+  // Clicking View shows all player details in the modal
+  const viewButtons = screen.getAllByRole('button', { name: /^View$/i });
+  fireEvent.click(viewButtons[0]);
+
+  const modal = screen.getByRole('dialog');
+  expect(modal).toBeInTheDocument();
+  expect(screen.getByText('3740555678765')).toBeInTheDocument();
+  expect(screen.getByText('2004-09-21')).toBeInTheDocument();
+  expect(screen.getByText('usman@example.com')).toBeInTheDocument();
+  expect(screen.getByText('Chountra Road, Rawalpindi')).toBeInTheDocument();
+  expect(screen.getByText('Right-Handed')).toBeInTheDocument();
+  expect(screen.getByText('Does Not Bowl')).toBeInTheDocument();
+  expect(screen.getByText('1-2 years')).toBeInTheDocument();
+  expect(screen.getByText('Chountra XI')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: /Close/i }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

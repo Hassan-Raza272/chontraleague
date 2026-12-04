@@ -136,6 +136,17 @@ export default function AdminDashboardPage() {
     setPage(1);
   }, [search, filters]);
 
+  useEffect(() => {
+    if (!selectedPlayer) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedPlayer(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedPlayer]);
+
   function updateFilter(key, value) {
     setFilters((prev) => ({ ...prev, [key]: value }));
   }

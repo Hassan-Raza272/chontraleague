@@ -25,7 +25,7 @@ afterEach(() => {
   delete window.matchMedia;
 });
 
-test('renders all player details without registered timestamp in the admin table', () => {
+test('renders limited essential player details in the dashboard list', () => {
   render(
     <PlayerTable
       players={[SAMPLE_PLAYER]}
@@ -38,24 +38,22 @@ test('renders all player details without registered timestamp in the admin table
     />
   );
 
-  expect(screen.queryByText(/^Registered$/i)).not.toBeInTheDocument();
+  // Essential summary fields shown in the dashboard list
   expect(screen.getByText('Ali Raza')).toBeInTheDocument();
   expect(screen.getByText('Muhammad Tariq')).toBeInTheDocument();
-  expect(screen.getByText('3740512345671')).toBeInTheDocument();
-  expect(screen.getByText('2001-05-14')).toBeInTheDocument();
   expect(screen.getByText('03001234567')).toBeInTheDocument();
-  expect(screen.getByText('ali.raza@example.com')).toBeInTheDocument();
   expect(screen.getByText('Chountra')).toBeInTheDocument();
-  expect(
-    screen.getByText('Main Bazaar, Chountra, Rawalpindi')
-  ).toBeInTheDocument();
   expect(screen.getByText('All-Rounder')).toBeInTheDocument();
-  expect(screen.getByText('Right-Handed')).toBeInTheDocument();
-  expect(screen.getByText('Right-Arm Medium')).toBeInTheDocument();
-  expect(screen.getByText('3-5 years')).toBeInTheDocument();
   expect(screen.getByText('#18')).toBeInTheDocument();
   expect(screen.getByText('L')).toBeInTheDocument();
-  expect(screen.getByText('Chountra XI')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^View$/i })).toBeInTheDocument();
+
+  // Secondary details stay inside the View modal rather than cluttering the table
+  expect(screen.queryByText('3740512345671')).not.toBeInTheDocument();
+  expect(
+    screen.queryByText('Main Bazaar, Chountra, Rawalpindi')
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText('Chountra XI')).not.toBeInTheDocument();
 });
 
 test('removes Previous and Next buttons and shows all players on mobile view', () => {
