@@ -78,7 +78,7 @@ export default function RegisterPage() {
   const [previewUrl, setPreviewUrl] = useState('');
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-  const [success, setSuccess] = useState('');
+  const [completedPlayer, setCompletedPlayer] = useState(null);
   const [formError, setFormError] = useState('');
   const fileInputRef = useRef(null);
   const today = getTodayDateString();
@@ -88,6 +88,17 @@ export default function RegisterPage() {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+
+  useEffect(() => {
+    if (!completedPlayer) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setCompletedPlayer(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [completedPlayer]);
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -121,7 +132,7 @@ export default function RegisterPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setSuccess('');
+    setCompletedPlayer(null);
     setFormError('');
 
     const { data, errors: nextErrors, isValid } = validatePlayerForm(
@@ -158,7 +169,14 @@ export default function RegisterPage() {
       setForm(EMPTY_FORM);
       clearPhoto();
       setErrors({});
-      setSuccess('Registration successful. Welcome to Chountra Super League!');
+      setCompletedPlayer({
+        fullName: data.fullName,
+        playingRole: data.playingRole,
+        shirtNumber: data.shirtNumber,
+        uniformSize: data.uniformSize,
+        city: data.city,
+        email: data.email,
+      });
     } catch (error) {
       console.error(error);
       if (error?.code === 'permission-denied') {
@@ -183,11 +201,6 @@ export default function RegisterPage() {
         <p>Season 1 — enter your details and a clear player photo.</p>
       </div>
 
-      {success && (
-        <div className="alert alert-success" role="status">
-          {success}
-        </div>
-      )}
       {formError && (
         <div className="alert alert-error" role="alert">
           {formError}
@@ -440,6 +453,80 @@ export default function RegisterPage() {
           </button>
         </div>
       </form>
+
+      {completedPlayer && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="registration-complete-title"
+          onClick={() => setCompletedPlayer(null)}
+        >
+          <div
+            className="success-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="success-modal-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 12.5L9.5 17L19 7.5"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+
+            <span className="success-modal-eyebrow">
+              CSL Season 1 · Official Entry
+            </span>
+
+            <h2 id="registration-complete-title" className="success-modal-title">
+              Registration Complete
+            </h2>
+
+            <p className="success-modal-copy">
+              Welcome to <strong>Chountra Super League</strong>,{' '}
+              <strong>{completedPlayer.fullName}</strong>. Your player profile
+              has been submitted for Season 1 review.
+            </p>
+
+            <div className="success-modal-summary">
+              <div className="success-summary-item">
+                <span>Role</span>
+                <strong>{completedPlayer.playingRole}</strong>
+              </div>
+              <div className="success-summary-item">
+                <span>Shirt #</span>
+                <strong>#{completedPlayer.shirtNumber}</strong>
+              </div>
+              <div className="success-summary-item">
+                <span>Kit Size</span>
+                <strong>{completedPlayer.uniformSize}</strong>
+              </div>
+              <div className="success-summary-item">
+                <span>City</span>
+                <strong>{completedPlayer.city}</strong>
+              </div>
+            </div>
+
+            <p className="success-modal-note">
+              Registered under <span>{completedPlayer.email}</span>
+            </p>
+
+            <div className="success-modal-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setCompletedPlayer(null)}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
