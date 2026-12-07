@@ -98,14 +98,14 @@ beforeEach(() => {
   });
 });
 
-test('loads players in ascending registration order (oldest first)', async () => {
+test('loads players in descending registration order (newest first)', async () => {
   render(<AdminDashboardPage />);
 
   await waitFor(() => {
     expect(screen.getByText('Usman')).toBeInTheDocument();
   });
 
-  expect(orderBy).toHaveBeenCalledWith('createdAt', 'asc');
+  expect(orderBy).toHaveBeenCalledWith('createdAt', 'desc');
 });
 
 test('supports combining Kit Size and Playing Role filters and clearing filters', async () => {

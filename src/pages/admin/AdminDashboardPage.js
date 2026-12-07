@@ -42,7 +42,7 @@ export default function AdminDashboardPage() {
       setLoading(true);
       setError('');
       try {
-        const q = query(collection(db, 'players'), orderBy('createdAt', 'asc'));
+        const q = query(collection(db, 'players'), orderBy('createdAt', 'desc'));
         const snap = await getDocs(q);
         if (cancelled) return;
 
