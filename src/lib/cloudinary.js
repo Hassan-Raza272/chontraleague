@@ -13,6 +13,7 @@ export function cloudinaryImageUrl(publicId, variant = 'thumb') {
 
   const transforms = {
     thumb: 'c_fill,g_face,w_96,h_96,q_auto,f_auto',
+    pdf: 'c_fill,g_face,w_128,h_128,q_auto,f_png',
     full: 'c_limit,w_1400,q_auto,f_auto',
   };
   const transform = transforms[variant] || transforms.thumb;
