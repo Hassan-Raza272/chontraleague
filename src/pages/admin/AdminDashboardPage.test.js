@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { deleteDoc, getDocs } from 'firebase/firestore';
+import { deleteDoc, getDocs, orderBy } from 'firebase/firestore';
+import { downloadPlayersPdf } from '../../utils/pdfExport';
 import AdminDashboardPage from './AdminDashboardPage';
+
+jest.mock('../../utils/pdfExport', () => ({
+  downloadPlayersPdf: jest.fn(),
+}));
 
 jest.mock('../../lib/firebase', () => ({
   auth: {},
@@ -93,6 +98,16 @@ beforeEach(() => {
   });
 });
 
+test('loads players in ascending registration order (oldest first)', async () => {
+  render(<AdminDashboardPage />);
+
+  await waitFor(() => {
+    expect(screen.getByText('Usman')).toBeInTheDocument();
+  });
+
+  expect(orderBy).toHaveBeenCalledWith('createdAt', 'asc');
+});
+
 test('supports combining Kit Size and Playing Role filters and clearing filters', async () => {
   render(<AdminDashboardPage />);
 
@@ -179,4 +194,32 @@ test('opens confirmation modal when clicking Delete and deletes player on confir
   expect(deleteDoc).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Usman')).not.toBeInTheDocument();
   expect(screen.getByText('2 players')).toBeInTheDocument();
+});
+
+test('downloads filtered players PDF according to active filters', async () => {
+  render(<AdminDashboardPage />);
+
+  await waitFor(() => {
+    expect(screen.getByText('Usman')).toBeInTheDocument();
+  });
+
+  fireEvent.change(screen.getByLabelText(/Kit Size/i), {
+    target: { value: 'L' },
+  });
+  fireEvent.change(screen.getByLabelText(/Playing Role/i), {
+    target: { value: 'All-Rounder' },
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: /Download PDF/i }));
+
+  await waitFor(() => {
+    expect(downloadPlayersPdf).toHaveBeenCalledTimes(1);
+  });
+  const [exportedPlayers, exportOptions] = downloadPlayersPdf.mock.calls[0];
+  expect(exportedPlayers).toHaveLength(1);
+  expect(exportedPlayers[0].fullName).toBe('Hamza Khan');
+  expect(exportOptions).toEqual({
+    search: '',
+    filters: { uniformSize: 'L', playingRole: 'All-Rounder' },
+  });
 });
