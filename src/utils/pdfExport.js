@@ -153,11 +153,12 @@ function drawInitialsCircle(doc, fullName, cx, cy, radius) {
 }
 
 export async function downloadPlayersPdf(players, options = {}) {
+  const orderedPlayers = [...players].reverse();
   const leagueLogoUrl = `${process.env.PUBLIC_URL || ''}/csl-logo.jpg`;
   const [leagueLogoDataUrl, avatarDataUrls] = await Promise.all([
     loadRoundedAvatarDataUrl(leagueLogoUrl, { fillColor: '#ffffff' }),
     Promise.all(
-      players.map((player) => {
+      orderedPlayers.map((player) => {
         const url = cloudinaryImageUrl(player.photoPath, 'pdf');
         return loadRoundedAvatarDataUrl(url);
       })
@@ -202,8 +203,8 @@ export async function downloadPlayersPdf(players, options = {}) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.text(
-    `Registered Players Report (${players.length} ${
-      players.length === 1 ? 'player' : 'players'
+    `Registered Players Report (${orderedPlayers.length} ${
+      orderedPlayers.length === 1 ? 'player' : 'players'
     })`,
     titleX,
     44
@@ -241,7 +242,7 @@ export async function downloadPlayersPdf(players, options = {}) {
     ],
   ];
 
-  const body = players.map((player, index) => [
+  const body = orderedPlayers.map((player, index) => [
     String(index + 1),
     '',
     player.fullName || '—',
@@ -301,7 +302,7 @@ export async function downloadPlayersPdf(players, options = {}) {
       if (avatar) {
         doc.addImage(avatar, 'PNG', x, y, size, size);
       } else {
-        const player = players[data.row.index];
+        const player = orderedPlayers[data.row.index];
         drawInitialsCircle(
           doc,
           player?.fullName,

@@ -127,13 +127,31 @@ test('downloadPlayersPdf places Photo before Full Name, omits Father Name/CNIC/E
     const filename = await downloadPlayersPdf(
       [
         {
+          fullName: 'Bilal Ahmed',
+          fatherName: 'Tariq Mahmood',
+          cnic: '3740511223344',
+          dateOfBirth: '2000-03-11',
+          phone: '03112223344',
+          email: 'bilal@example.com',
+          city: 'Rawalpindi',
+          address: 'Saddar',
+          playingRole: 'Bowler',
+          battingStyle: 'Left-Handed',
+          bowlingStyle: 'Left-Arm Fast',
+          yearsOfExperience: '6-10 years',
+          shirtNumber: '24',
+          uniformSize: 'L',
+          currentClub: 'Stars Club',
+          photoPath: 'player-photos/bilal.jpg',
+        },
+        {
           fullName: 'Ali Raza',
           fatherName: 'Muhammad Tariq',
           cnic: '3740512345671',
           dateOfBirth: '2001-05-14',
           phone: '03001234567',
           email: 'ali@example.com',
-          city: 'Chountra',
+          city: 'Rawalpindi',
           address: 'Main Bazaar',
           playingRole: 'All-Rounder',
           battingStyle: 'Right-Handed',
@@ -152,7 +170,8 @@ test('downloadPlayersPdf places Photo before Full Name, omits Father Name/CNIC/E
     expect(mockAutoTable).toHaveBeenCalledTimes(1);
     const tableConfig = mockAutoTable.mock.calls[0][1];
     const headers = tableConfig.head[0];
-    const row = tableConfig.body[0];
+    const firstRow = tableConfig.body[0];
+    const secondRow = tableConfig.body[1];
 
     expect(headers.indexOf('Photo')).toBe(headers.indexOf('Full Name') - 1);
     expect(headers).toContain('Age');
@@ -161,9 +180,11 @@ test('downloadPlayersPdf places Photo before Full Name, omits Father Name/CNIC/E
     expect(headers).not.toContain('Email');
     expect(headers).not.toContain('DOB');
 
-    expect(row).toContain('Ali Raza');
-    expect(row).toContain('#18');
-    expect(row[headers.indexOf('Age')]).toBe(calculateAge('2001-05-14'));
+    // PDF rows are reversed relative to the dashboard list
+    expect(firstRow).toContain('Ali Raza');
+    expect(firstRow).toContain('#18');
+    expect(firstRow[headers.indexOf('Age')]).toBe(calculateAge('2001-05-14'));
+    expect(secondRow).toContain('Bilal Ahmed');
 
     // League logo is rendered in the header before "Chountra Super League — Season 1"
     expect(mockAddImage).toHaveBeenCalledWith(
