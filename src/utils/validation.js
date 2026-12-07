@@ -8,10 +8,8 @@ const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const MIN_DOB = '1950-01-01';
 
 export const CITY_OPTIONS = [
-  'Chountra',
   'Rawalpindi',
   'Islamabad',
-  'Chakri',
   'Gujar Khan',
   'Taxila',
   'Wah Cantt',
