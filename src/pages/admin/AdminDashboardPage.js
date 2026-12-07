@@ -30,6 +30,7 @@ export default function AdminDashboardPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
   const [deletingId, setDeletingId] = useState('');
+  const [confirmDeletePlayer, setConfirmDeletePlayer] = useState(null);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
 
   useEffect(() => {
@@ -137,15 +138,20 @@ export default function AdminDashboardPage() {
   }, [search, filters]);
 
   useEffect(() => {
-    if (!selectedPlayer) return undefined;
+    if (!selectedPlayer && !confirmDeletePlayer) return undefined;
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key !== 'Escape') return;
+      if (confirmDeletePlayer && !deletingId) {
+        setConfirmDeletePlayer(null);
+        return;
+      }
+      if (selectedPlayer) {
         setSelectedPlayer(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedPlayer]);
+  }, [selectedPlayer, confirmDeletePlayer, deletingId]);
 
   function updateFilter(key, value) {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -156,18 +162,21 @@ export default function AdminDashboardPage() {
     setFilters(EMPTY_FILTERS);
   }
 
-  async function handleDelete(player) {
-    const confirmed = window.confirm(
-      `Delete ${player.fullName}? This removes the player record. The Cloudinary photo may remain in your media library.`
-    );
-    if (!confirmed) return;
+  function requestDelete(player) {
+    setConfirmDeletePlayer(player);
+  }
 
-    setDeletingId(player.id);
+  async function confirmDelete() {
+    if (!confirmDeletePlayer) return;
+    const target = confirmDeletePlayer;
+
+    setDeletingId(target.id);
     setError('');
     try {
-      await deleteDoc(doc(db, 'players', player.id));
-      setPlayers((prev) => prev.filter((p) => p.id !== player.id));
-      if (selectedPlayer?.id === player.id) setSelectedPlayer(null);
+      await deleteDoc(doc(db, 'players', target.id));
+      setPlayers((prev) => prev.filter((p) => p.id !== target.id));
+      if (selectedPlayer?.id === target.id) setSelectedPlayer(null);
+      setConfirmDeletePlayer(null);
     } catch (err) {
       console.error(err);
       setError(err?.message || 'Failed to delete player.');
@@ -284,7 +293,7 @@ export default function AdminDashboardPage() {
               photoUrl: cloudinaryImageUrl(player.photoPath, 'full'),
             })
           }
-          onDelete={handleDelete}
+          onDelete={requestDelete}
           deletingId={deletingId}
         />
       )}
@@ -319,6 +328,77 @@ export default function AdminDashboardPage() {
             >
               Close
             </button>
+          </div>
+        </div>
+      )}
+
+      {confirmDeletePlayer && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-player-title"
+          onClick={() => {
+            if (!deletingId) setConfirmDeletePlayer(null);
+          }}
+        >
+          <div
+            className="confirm-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="confirm-modal-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 8V13M12 16.5H12.01M10.29 3.86L1.82 18A2 2 0 0 0 3.53 21H20.47A2 2 0 0 0 22.18 18L13.71 3.86A2 2 0 0 0 10.29 3.86Z"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+
+            <span className="confirm-modal-eyebrow">Confirm Removal</span>
+
+            <h2 id="delete-player-title" className="confirm-modal-title">
+              Delete Player
+            </h2>
+
+            <p className="confirm-modal-copy">
+              Are you sure you want to delete{' '}
+              <strong>{confirmDeletePlayer.fullName}</strong>? This removes the
+              player record permanently. The Cloudinary photo may remain in your
+              media library.
+            </p>
+
+            <div className="confirm-modal-meta">
+              <span>{confirmDeletePlayer.playingRole || 'Player'}</span>
+              {confirmDeletePlayer.shirtNumber && (
+                <span>#{confirmDeletePlayer.shirtNumber}</span>
+              )}
+              <span>{confirmDeletePlayer.email}</span>
+            </div>
+
+            <div className="confirm-modal-actions">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setConfirmDeletePlayer(null)}
+                disabled={Boolean(deletingId)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger-solid"
+                onClick={confirmDelete}
+                disabled={deletingId === confirmDeletePlayer.id}
+              >
+                {deletingId === confirmDeletePlayer.id
+                  ? 'Deleting…'
+                  : 'Delete player'}
+              </button>
+            </div>
           </div>
         </div>
       )}
