@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { getDocs } from 'firebase/firestore';
+import { deleteDoc, getDocs } from 'firebase/firestore';
 import AdminDashboardPage from './AdminDashboardPage';
 
 jest.mock('../../lib/firebase', () => ({
@@ -81,6 +81,7 @@ const MOCK_PLAYERS = [
 ];
 
 beforeEach(() => {
+  deleteDoc.mockResolvedValue(undefined);
   getDocs.mockResolvedValue({
     docs: MOCK_PLAYERS.map((player) => ({
       id: player.id,
@@ -147,4 +148,35 @@ test('supports combining Kit Size and Playing Role filters and clearing filters'
 
   fireEvent.click(screen.getByRole('button', { name: /Close/i }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('opens confirmation modal when clicking Delete and deletes player on confirm', async () => {
+  render(<AdminDashboardPage />);
+
+  await waitFor(() => {
+    expect(screen.getByText('Usman')).toBeInTheDocument();
+  });
+
+  const deleteButtons = screen.getAllByRole('button', { name: /^Delete$/i });
+  fireEvent.click(deleteButtons[0]);
+
+  const dialog = screen.getByRole('dialog', { name: /Delete Player/i });
+  expect(dialog).toBeInTheDocument();
+  expect(screen.getByText(/Confirm Removal/i)).toBeInTheDocument();
+
+  // Cancel closes the modal without deleting
+  fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(deleteDoc).not.toHaveBeenCalled();
+
+  // Confirm deletes the player and closes the modal
+  fireEvent.click(screen.getAllByRole('button', { name: /^Delete$/i })[0]);
+  fireEvent.click(screen.getByRole('button', { name: /Delete player/i }));
+
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+  expect(deleteDoc).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Usman')).not.toBeInTheDocument();
+  expect(screen.getByText('2 players')).toBeInTheDocument();
 });
