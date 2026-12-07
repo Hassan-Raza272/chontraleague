@@ -10,6 +10,7 @@ import {
 import PlayerTable from '../../components/PlayerTable';
 import { cloudinaryImageUrl } from '../../lib/cloudinary';
 import { db } from '../../lib/firebase';
+import { downloadPlayersPdf } from '../../utils/pdfExport';
 import {
   PLAYING_ROLE_OPTIONS,
   UNIFORM_SIZE_OPTIONS,
@@ -30,6 +31,7 @@ export default function AdminDashboardPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
   const [deletingId, setDeletingId] = useState('');
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [confirmDeletePlayer, setConfirmDeletePlayer] = useState(null);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
 
@@ -40,7 +42,7 @@ export default function AdminDashboardPage() {
       setLoading(true);
       setError('');
       try {
-        const q = query(collection(db, 'players'), orderBy('createdAt', 'desc'));
+        const q = query(collection(db, 'players'), orderBy('createdAt', 'asc'));
         const snap = await getDocs(q);
         if (cancelled) return;
 
@@ -162,6 +164,19 @@ export default function AdminDashboardPage() {
     setFilters(EMPTY_FILTERS);
   }
 
+  async function handleDownloadPdf() {
+    if (filtered.length === 0 || exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      await downloadPlayersPdf(filtered, { search, filters });
+    } catch (err) {
+      console.error(err);
+      setError(err?.message || 'Failed to generate PDF.');
+    } finally {
+      setExportingPdf(false);
+    }
+  }
+
   function requestDelete(player) {
     setConfirmDeletePlayer(player);
   }
@@ -255,6 +270,14 @@ export default function AdminDashboardPage() {
               Clear filters
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={handleDownloadPdf}
+            disabled={loading || filtered.length === 0 || exportingPdf}
+          >
+            {exportingPdf ? 'Preparing PDF…' : 'Download PDF'}
+          </button>
         </div>
       </div>
 

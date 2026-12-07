@@ -39,6 +39,12 @@ test('renders new registration fields with max lengths, date picker, and dropdow
   expect(dobInput).toHaveAttribute('type', 'date');
 
   expect(screen.getByLabelText(/^City$/i).tagName).toBe('SELECT');
+  expect(
+    screen.queryByRole('option', { name: 'Chountra' })
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('option', { name: 'Chakri' })
+  ).not.toBeInTheDocument();
   expect(screen.getByLabelText(/Playing Role/i).tagName).toBe('SELECT');
   expect(screen.getByLabelText(/Batting Style/i).tagName).toBe('SELECT');
   expect(screen.getByLabelText(/Bowling Style/i).tagName).toBe('SELECT');
@@ -103,7 +109,7 @@ test('shows premium Registration Complete modal after successful submission and 
     target: { name: 'phone', value: '03001234567' },
   });
   fireEvent.change(screen.getByLabelText(/^City$/i), {
-    target: { name: 'city', value: 'Chountra' },
+    target: { name: 'city', value: 'Rawalpindi' },
   });
   fireEvent.change(screen.getByLabelText(/Address/i), {
     target: { name: 'address', value: 'Main Bazaar, Chountra' },
